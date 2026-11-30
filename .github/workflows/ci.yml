@@ -20,7 +20,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: 'pip'
-          
+
+      - name: 对齐时间戳
+        run: touch .venv/.deps-stamp || true
+
       - name: 恢复 venv 缓存
         uses: actions/cache@v4
         with:
