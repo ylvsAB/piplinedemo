@@ -35,3 +35,28 @@ jobs:
 
       - name: 安装依赖、测试、打包
         run: make build
+
+  docker:         
+    needs: pipeline                    ← 等 pipeline 全绿了才跑
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' ← 只在 main 分支跑，PR 不推
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Docker 构建
+        uses: docker/setup-buildx-action@v3
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:latest
