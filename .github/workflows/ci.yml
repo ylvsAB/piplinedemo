@@ -64,3 +64,6 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.image.outputs.name }}:latest
+
+      - name: 触发 Render 重新部署
+        run: curl -X POST '${{ secrets.RENDER_DEPLOY_HOOK }}'
